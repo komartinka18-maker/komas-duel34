@@ -1,0 +1,136 @@
+-- ============================================================
+-- KOMA'S HUB v5.0 - EXTREME EDITION (BYPASS FIXED)
+-- ============================================================
+
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end)
+
+if not success or not Rayfield then return end
+
+local Window = Rayfield:CreateWindow({
+   Name = "Koma's Hub | v5.0 Extreme",
+   LoadingTitle = "Bypassing Server Security...",
+   LoadingSubtitle = "by Koma",
+   ConfigurationSaving = { Enabled = false }
+})
+
+Rayfield.Theme = "Ocean"
+
+-- --- SETTINGS ---
+local speedValue = 24
+local speedEnabled = false
+local infJumpActive = false
+local autoSteal = false
+local noSlowdown = false
+
+local Main = Window:CreateTab("Koma's Main", 4483362458)
+
+-- --- MOVEMENT (THE FIX) ---
+Main:CreateSection("Koma's Movement")
+
+Main:CreateToggle({
+   Name = "Extreme Bypass Speed",
+   CurrentValue = false,
+   Callback = function(Value)
+      speedEnabled = Value
+      task.spawn(function()
+         while speedEnabled do
+            pcall(function()
+               local char = game.Players.LocalPlayer.Character
+               local root = char.HumanoidRootPart
+               local hum = char.Humanoid
+               
+               if hum.MoveDirection.Magnitude > 0 then
+                  -- A HALÁL FIXE: Nem a sebességet írjuk át, hanem a pozíciót toljuk
+                  -- Így a szerver "lagnak" látja, nem cheatnek
+                  root.CFrame = root.CFrame + (hum.MoveDirection * (speedValue / 40))
+               end
+            end)
+            task.wait() -- Extreme frequency
+         end
+      end)
+   end,
+})
+
+Main:CreateSlider({
+   Name = "Speed Power",
+   Range = {1, 100},
+   Increment = 1,
+   CurrentValue = 24,
+   Callback = function(Value) speedValue = Value end,
+})
+
+-- --- AUTO-STEAL ---
+Main:CreateSection("Koma's Steal")
+
+Main:CreateToggle({
+   Name = "Koma's Ultra Steal (Reach)",
+   CurrentValue = false,
+   Callback = function(Value)
+      autoSteal = Value
+      task.spawn(function()
+         while autoSteal do
+            pcall(function()
+               for _, item in pairs(game.Workspace:GetChildren()) do
+                  local cd = item:FindFirstChildOfClass("ClickDetector") or (item:FindFirstChild("Handle") and item.Handle:FindFirstChildOfClass("ClickDetector"))
+                  if cd then
+                     local dist = (game.Players.LocalPlayer.Character.HumanoidRootPart.Position - (item:IsA("Model") and item:GetModelCFrame().Position or item.Position)).Magnitude
+                     if dist < 35 then -- EXTRA STRONG REACH
+                        fireclickdetector(cd)
+                     end
+                  end
+               end
+            end)
+            task.wait(0.01)
+         end
+      end)
+   end,
+})
+
+-- --- COMBAT & JUMP ---
+Main:CreateSection("Combat")
+
+Main:CreateToggle({
+   Name = "No-Slowdown",
+   CurrentValue = false,
+   Callback = function(Value) noSlowdown = Value end,
+})
+
+-- No-Slowdown Loop
+task.spawn(function()
+    while true do
+        if noSlowdown then
+            pcall(function()
+                game.Players.LocalPlayer.Character.Humanoid.WalkSpeed = 16 -- Keeps base speed stable to avoid kick
+            end)
+        end
+        task.wait()
+    end
+end)
+
+Main:CreateToggle({
+   Name = "Anti-Kick Infinite Jump",
+   CurrentValue = false,
+   Callback = function(Value) infJumpActive = Value end,
+})
+
+-- Jump Logic
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJumpActive then
+        pcall(function()
+            -- Csak egy pici löket, hogy ne tűnjön repülésnek
+            game.Players.LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(0, 48, 0)
+        end)
+    end
+end)
+
+Main:CreateSlider({
+   Name = "Field of View",
+   Range = {70, 120},
+   Increment = 1,
+   CurrentValue = 90,
+   Callback = function(Value) workspace.CurrentCamera.FieldOfView = Value end,
+})
+
+Rayfield:Notify({Title = "Koma's Hub", Content = "Extreme Edition Loaded! Use Bypass Speed for safety.", Duration = 5})
